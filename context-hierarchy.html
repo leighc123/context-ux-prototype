@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bookings Service Page — Context Hierarchy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f4f4f4;
+    padding: 40px;
+    color: #1a1a1a;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #1a1a1a;
+  }
+
+  .rule {
+    background: #fff9e6;
+    border: 2px solid #f59e0b;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .rule strong { color: #b45309; }
+
+  /* Nesting layers */
+  .ctx {
+    border-radius: 10px;
+    padding: 12px 14px 14px;
+    position: relative;
+  }
+  .ctx-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .ctx-sublabel {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.75;
+    margin-left: 6px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* PAGE */
+  .page {
+    background: #e8f0fe;
+    border: 2px solid #4a9eed;
+    border-radius: 12px;
+    padding: 14px;
+    max-width: 1100px;
+  }
+  .page > .ctx-label { color: #2563eb; font-size: 11px; }
+
+  /* currentService — outer */
+  .ctx-service {
+    background: #e6faea;
+    border: 2px solid #22c55e;
+  }
+  .ctx-service > .ctx-label { color: #15803d; }
+
+  /* bookingAvailability — inner */
+  .ctx-booking {
+    background: #ede9ff;
+    border: 2px dashed #8b5cf6;
+    margin-top: 8px;
+  }
+  .ctx-booking > .ctx-label { color: #6d28d9; }
+
+  /* Section containers */
+  .section {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  /* List context on a section */
+  .ctx-list-staff {
+    background: #fff3e0;
+    border: 2px solid #fb923c;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 4px;
+  }
+  .ctx-list-staff > .ctx-label { color: #c2410c; }
+
+  .ctx-list-reviews {
+    background: #fdf4ff;
+    border: 2px solid #c084fc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 4px;
+  }
+  .ctx-list-reviews > .ctx-label { color: #a21caf; }
+
+  /* Repeater item scope */
+  .ctx-item {
+    background: #e6fef6;
+    border: 2px dashed #0d9488;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .ctx-item > .ctx-label { color: #0d9488; }
+
+  /* Component chips */
+  .components {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .chip {
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    min-width: 140px;
+  }
+  .chip-name {
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .chip-binding {
+    font-size: 11px;
+    opacity: 0.8;
+    margin-top: 2px;
+    font-family: 'SF Mono', monospace;
+  }
+
+  /* Color variants for chips */
+  .chip-service {
+    background: #dcfce7;
+    border: 1.5px solid #15803d;
+  }
+  .chip-service .chip-name { color: #14532d; }
+  .chip-service .chip-binding { color: #166534; }
+
+  .chip-avail {
+    background: #ede9ff;
+    border: 1.5px solid #6d28d9;
+  }
+  .chip-avail .chip-name { color: #4c1d95; }
+  .chip-avail .chip-binding { color: #5b21b6; }
+
+  .chip-staff {
+    background: #ffedd5;
+    border: 1.5px solid #c2410c;
+  }
+  .chip-staff .chip-name { color: #7c2d12; }
+  .chip-staff .chip-binding { color: #9a3412; }
+
+  .chip-reviews {
+    background: #fdf4ff;
+    border: 1.5px solid #a21caf;
+  }
+  .chip-reviews .chip-name { color: #701a75; }
+  .chip-reviews .chip-binding { color: #86198f; }
+
+  .chip-highlight {
+    box-shadow: 0 0 0 2px #ef4444;
+    position: relative;
+  }
+  .chip-highlight::after {
+    content: 'SAME NAME!';
+    position: absolute;
+    top: -8px;
+    right: -4px;
+    background: #ef4444;
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .chip-empty {
+    background: #f1f5f9;
+    border: 1.5px dashed #94a3b8;
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  /* "Closest wins" callout */
+  .callout {
+    background: #fff9e6;
+    border: 1.5px solid #f59e0b;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    margin-top: 12px;
+    line-height: 1.6;
+    color: #78350f;
+  }
+  .callout strong { color: #92400e; }
+
+  /* Legend */
+  .legend {
+    max-width: 1100px;
+    margin-top: 20px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .legend-title {
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    width: 100%;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .badge-outer {
+    background: #f59e0b;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+    letter-spacing: 0.3px;
+  }
+  .badge-inner {
+    background: #8b5cf6;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Bookings Service Page — Context Hierarchy</h1>
+
+<div class="rule">
+  <strong>Key rule from the architect:</strong> Contexts are <strong>never siblings</strong> — even when two contexts are attached to the same element (like the page), one always wraps the other. The <strong>first one added becomes the outer layer</strong>, the second becomes the inner layer. "Closer to the component" = inner = wins when both contexts have a field with the same name.
+</div>
+
+<div class="page">
+  <div class="ctx-label" style="color:#2563eb;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">PAGE</div>
+
+  <!-- currentService — OUTER -->
+  <div class="ctx ctx-service">
+    <div class="ctx-label">
+      wixBookings.currentService
+      <span class="badge-outer">OUTER — added 1st</span>
+    </div>
+
+    <!-- bookingAvailability — INNER -->
+    <div class="ctx ctx-booking">
+      <div class="ctx-label">
+        wixBookings.bookingAvailability
+        <span class="badge-inner">INNER — added 2nd — closer to all components</span>
+      </div>
+
+      <!-- HERO SECTION -->
+      <div class="section">
+        <div class="section-title">Hero Section</div>
+        <div class="components">
+          <div class="chip chip-service">
+            <div class="chip-name">Service Name</div>
+            <div class="chip-binding">currentService.name</div>
+          </div>
+          <div class="chip chip-service">
+            <div class="chip-name">Hero Image</div>
+            <div class="chip-binding">currentService.image</div>
+          </div>
+          <div class="chip chip-service">
+            <div class="chip-name">Price Text</div>
+            <div class="chip-binding">currentService.price</div>
+          </div>
+          <div class="chip chip-service">
+            <div class="chip-name">Duration Text</div>
+            <div class="chip-binding">currentService.duration</div>
+          </div>
+          <div class="chip chip-avail chip-highlight">
+            <div class="chip-name">Book Now Button</div>
+            <div class="chip-binding">bookingAvailability.bookNow()</div>
+          </div>
+          <div class="chip chip-avail">
+            <div class="chip-name">Next Slot Text</div>
+            <div class="chip-binding">bookingAvailability.nextSlot</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAFF SECTION -->
+      <div class="section">
+        <div class="section-title">Staff Section</div>
+        <div class="ctx ctx-list-staff">
+          <div class="ctx-label">
+            wixBookings.serviceStaff
+            <span class="ctx-sublabel">— list context, attached to this section</span>
+          </div>
+          <div class="ctx ctx-item">
+            <div class="ctx-label">
+              Per-item scope
+              <span class="ctx-sublabel">— injected by Repeater for each staff card</span>
+            </div>
+            <div class="components">
+              <div class="chip chip-staff">
+                <div class="chip-name">Staff Photo</div>
+                <div class="chip-binding">item.photo</div>
+              </div>
+              <div class="chip chip-staff">
+                <div class="chip-name">Staff Name</div>
+                <div class="chip-binding">item.name</div>
+              </div>
+              <div class="chip chip-staff">
+                <div class="chip-name">Staff Bio</div>
+                <div class="chip-binding">item.bio</div>
+              </div>
+              <div class="chip chip-staff chip-highlight">
+                <div class="chip-name">Book with [name]</div>
+                <div class="chip-binding">item.bookNow() — staff-scoped!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REVIEWS SECTION -->
+      <div class="section">
+        <div class="section-title">Reviews Section</div>
+        <div class="ctx ctx-list-reviews">
+          <div class="ctx-label">
+            wixBookings.serviceReviews
+            <span class="ctx-sublabel">— list context, attached to this section</span>
+          </div>
+          <div class="ctx ctx-item">
+            <div class="ctx-label">
+              Per-item scope
+              <span class="ctx-sublabel">— injected by Repeater for each review card</span>
+            </div>
+            <div class="components">
+              <div class="chip chip-reviews">
+                <div class="chip-name">Reviewer Name</div>
+                <div class="chip-binding">item.reviewerName</div>
+              </div>
+              <div class="chip chip-reviews">
+                <div class="chip-name">Star Rating</div>
+                <div class="chip-binding">item.rating</div>
+              </div>
+              <div class="chip chip-reviews">
+                <div class="chip-name">Review Text</div>
+                <div class="chip-binding">item.text</div>
+              </div>
+              <div class="chip chip-empty">
+                No Book button here —<br>reviews context has no bookNow
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end bookingAvailability -->
+  </div><!-- end currentService -->
+</div><!-- end page -->
+
+<div class="callout">
+  <strong>Why the two "Book Now" buttons behave differently:</strong><br>
+  The hero button and the staff card button both look like "Book Now" to the editor — same binding name. But the staff button lives inside the Repeater's per-item scope, which is the innermost layer. It resolves <code>bookNow</code> there first, getting the staff-specific version. The hero button is outside all list scopes, so it resolves up to <code>bookingAvailability.bookNow</code> — the generic service booking. <strong>The editor doesn't configure this difference. The nesting handles it automatically.</strong>
+</div>
+
+<div class="legend">
+  <div class="legend-title">Color legend</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#dcfce7;border:1.5px solid #15803d"></div> From currentService (page outer context)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ede9ff;border:1.5px solid #6d28d9"></div> From bookingAvailability (page inner context)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ffedd5;border:1.5px solid #c2410c"></div> From serviceStaff per-item scope</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fdf4ff;border:1.5px solid #a21caf"></div> From serviceReviews per-item scope</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e6fef6;border:1.5px dashed #0d9488"></div> Per-item scope (injected by Repeater)</div>
+  <div class="legend-item" style="margin-left:8px"><div style="width:14px;height:14px;border-radius:3px;border:2px solid #ef4444;flex-shrink:0"></div> Same button name, different scope resolution</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- DIAGRAM 2 -->
+<!-- ============================================================ -->
+
+<div style="max-width:1100px; margin-top:60px; margin-bottom:16px;">
+  <h1>What if serviceStaff is also on the Page?</h1>
+</div>
+
+<div class="rule" style="max-width:1100px;">
+  <strong>Scenario:</strong> The editor attaches <code>wixBookings.serviceStaff</code> to the <strong>Page</strong> (in addition to the Staff Section). Now the same context type exists at two levels. The section-level one <strong>shadows</strong> the page-level one inside that section — but the page-level one becomes visible to <em>all other sections</em> too, including Hero and Reviews.
+</div>
+
+<div class="page" style="max-width:1100px; position:relative;">
+  <div class="ctx-label" style="color:#2563eb;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">PAGE</div>
+
+  <!-- currentService — OUTER -->
+  <div class="ctx ctx-service">
+    <div class="ctx-label">
+      wixBookings.currentService
+      <span class="badge-outer">OUTER — added 1st</span>
+    </div>
+
+    <!-- bookingAvailability — INNER -->
+    <div class="ctx ctx-booking">
+      <div class="ctx-label">
+        wixBookings.bookingAvailability
+        <span class="badge-inner">INNER — added 2nd</span>
+      </div>
+
+      <!-- serviceStaff PAGE-LEVEL — NEW -->
+      <div class="ctx" style="background:#fff0e6;border:2px solid #fb923c;border-radius:10px;padding:12px 14px 14px;margin-top:8px;position:relative;">
+        <div style="position:absolute;top:-10px;left:14px;background:#ef4444;color:white;font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px;letter-spacing:0.5px;">NEW — added to PAGE</div>
+        <div class="ctx-label" style="color:#c2410c;margin-top:4px;">
+          wixBookings.serviceStaff
+          <span class="ctx-sublabel">— list context, now attached to the PAGE (3rd)</span>
+        </div>
+
+        <!-- HERO SECTION — now has unintended staff access -->
+        <div class="section">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="section-title" style="margin-bottom:0">Hero Section</div>
+            <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:2px 10px;font-size:11px;color:#92400e;font-weight:600;">⚠ Now has access to staff data — was this intentional?</div>
+          </div>
+          <div class="components">
+            <div class="chip chip-service">
+              <div class="chip-name">Service Name</div>
+              <div class="chip-binding">currentService.name</div>
+            </div>
+            <div class="chip chip-service">
+              <div class="chip-name">Hero Image</div>
+              <div class="chip-binding">currentService.image</div>
+            </div>
+            <div class="chip chip-avail chip-highlight">
+              <div class="chip-name">Book Now Button</div>
+              <div class="chip-binding">bookingAvailability.bookNow()</div>
+            </div>
+            <div class="chip chip-staff" style="opacity:0.7;position:relative;">
+              <div style="position:absolute;top:-8px;left:8px;background:#f59e0b;color:white;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;">NEWLY AVAILABLE</div>
+              <div class="chip-name">Staff Count</div>
+              <div class="chip-binding">serviceStaff.totalCount</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAFF SECTION — section-level shadows page-level -->
+        <div class="section">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="section-title" style="margin-bottom:0">Staff Section</div>
+            <div style="background:#dcfce7;border:1px solid #22c55e;border-radius:6px;padding:2px 10px;font-size:11px;color:#166534;font-weight:600;">✓ Section-level shadows page-level here — works as before</div>
+          </div>
+
+          <!-- shadow indicator -->
+          <div style="display:flex;align-items:stretch;gap:0;margin-bottom:8px;">
+            <div style="width:4px;background:#ef4444;border-radius:2px;margin-right:10px;flex-shrink:0;"></div>
+            <div style="font-size:12px;color:#b91c1c;line-height:1.5;padding:4px 0;">
+              <strong>Shadowing:</strong> The page-level <code>serviceStaff</code> is blocked here by the section-level one. Components inside this section resolve to the <em>section-level</em> context (closer). The page-level one is invisible inside this section.
+            </div>
+          </div>
+
+          <div class="ctx ctx-list-staff">
+            <div class="ctx-label">
+              wixBookings.serviceStaff
+              <span class="ctx-sublabel">— section-level (4th, innermost at this point) — SHADOWS page-level</span>
+            </div>
+            <div class="ctx ctx-item">
+              <div class="ctx-label">
+                Per-item scope
+                <span class="ctx-sublabel">— injected by Repeater for each staff card</span>
+              </div>
+              <div class="components">
+                <div class="chip chip-staff">
+                  <div class="chip-name">Staff Photo</div>
+                  <div class="chip-binding">item.photo</div>
+                </div>
+                <div class="chip chip-staff">
+                  <div class="chip-name">Staff Name</div>
+                  <div class="chip-binding">item.name</div>
+                </div>
+                <div class="chip chip-staff chip-highlight">
+                  <div class="chip-name">Book with [name]</div>
+                  <div class="chip-binding">item.bookNow() — still staff-scoped</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REVIEWS SECTION — now has unintended staff access too -->
+        <div class="section">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="section-title" style="margin-bottom:0">Reviews Section</div>
+            <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:2px 10px;font-size:11px;color:#92400e;font-weight:600;">⚠ Also has page-level staff access — silently available, easy to bind by mistake</div>
+          </div>
+          <div class="ctx ctx-list-reviews">
+            <div class="ctx-label">
+              wixBookings.serviceReviews
+              <span class="ctx-sublabel">— attached to this section</span>
+            </div>
+            <div class="ctx ctx-item">
+              <div class="ctx-label">
+                Per-item scope
+                <span class="ctx-sublabel">— injected per review card</span>
+              </div>
+              <div class="components">
+                <div class="chip chip-reviews">
+                  <div class="chip-name">Reviewer Name</div>
+                  <div class="chip-binding">item.reviewerName</div>
+                </div>
+                <div class="chip chip-reviews">
+                  <div class="chip-name">Star Rating</div>
+                  <div class="chip-binding">item.rating</div>
+                </div>
+                <div class="chip chip-staff" style="opacity:0.6;position:relative;">
+                  <div style="position:absolute;top:-8px;left:8px;background:#ef4444;color:white;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;">RISKY</div>
+                  <div class="chip-name">Staff Name (?)</div>
+                  <div class="chip-binding">serviceStaff item? No — list only!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end serviceStaff page-level -->
+    </div><!-- end bookingAvailability -->
+  </div><!-- end currentService -->
+</div><!-- end page -->
+
+<div style="max-width:1100px;margin-top:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+  <div style="background:#dcfce7;border:1.5px solid #22c55e;border-radius:8px;padding:14px;">
+    <div style="font-weight:700;font-size:13px;color:#14532d;margin-bottom:6px;">✓ What still works</div>
+    <div style="font-size:12px;color:#166534;line-height:1.6;">Staff section repeater still resolves correctly. Section-level context shadows the page-level one, so <code>item.bookNow</code> is still staff-scoped. No behaviour change inside the Staff Section.</div>
+  </div>
+  <div style="background:#fef9ec;border:1.5px solid #f59e0b;border-radius:8px;padding:14px;">
+    <div style="font-weight:700;font-size:13px;color:#92400e;margin-bottom:6px;">⚠ New situation</div>
+    <div style="font-size:12px;color:#78350f;line-height:1.6;">Hero and Reviews sections can now bind to <code>serviceStaff</code> data. This might be intentional (e.g. staff count in hero) but the editor has no clear signal that a page-level list context is leaking into unrelated sections.</div>
+  </div>
+  <div style="background:#fee2e2;border:1.5px solid #ef4444;border-radius:8px;padding:14px;">
+    <div style="font-weight:700;font-size:13px;color:#991b1b;margin-bottom:6px;">✗ The hidden risk</div>
+    <div style="font-size:12px;color:#b91c1c;line-height:1.6;">In Reviews, the editor can accidentally bind to <code>serviceStaff</code> fields. The binding will work (no error), but it shows staff data inside review cards — silently wrong. The inspector needs to flag this.</div>
+  </div>
+</div>
+
+<div class="callout" style="max-width:1100px;margin-top:14px;">
+  <strong>The product design question this raises:</strong> Should the editor be <em>warned</em> when attaching a list context at the page level? A list context on the page means "every section sees this list" — which is almost never what you want (you'd usually want it scoped to a specific section). The inspector's "Other available contexts" panel should distinguish between <strong>page-level contexts</strong> (available everywhere) and <strong>section-level contexts</strong> (scoped), and probably warn when a list context is placed too high in the hierarchy.
+</div>
+
+</body>
+</html>
